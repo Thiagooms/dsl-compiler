@@ -4,7 +4,10 @@ import java.io.File;
 import java.util.concurrent.Callable;
 
 import com.uepb.exceptions.LexicalException;
+import com.uepb.ast.AstPrinter;
+import com.uepb.compiler.RoboLangCompiler;
 import com.uepb.exceptions.SemanticException;
+import com.uepb.exceptions.SyntaxException;
 import com.uepb.interfaces.CompilerEngine;
 import com.uepb.lexer.LexicalAnalyzer;
 
@@ -28,6 +31,9 @@ public class CompilerCLI implements Callable<Integer>{
     @Option(names = {"-t", "--tokens"}, description = "Prints the token list and stops after the lexical phase")
     private boolean tokens = false;
 
+    @Option(names = {"-a", "--ast"}, description = "Prints the abstract syntax tree and stops after the syntax phase")
+    private boolean ast = false;
+
     private final CompilerEngine engine;
 
     public CompilerCLI(CompilerEngine engine){
@@ -41,9 +47,13 @@ public class CompilerCLI implements Callable<Integer>{
                 System.out.print(LexicalAnalyzer.format(new LexicalAnalyzer().tokenize(input.toPath())));
                 return 0;
             }
+            if (ast) {
+                System.out.print(AstPrinter.print(new RoboLangCompiler().buildAst(input, verbose)));
+                return 0;
+            }
             engine.execute(input, output, verbose);
             return 0;
-        } catch (LexicalException | SemanticException | IllegalArgumentException | ArithmeticException error) {
+        } catch (LexicalException | SyntaxException | SemanticException | IllegalArgumentException | ArithmeticException error) {
             System.err.println(error.getMessage());
             return 1;
         }
