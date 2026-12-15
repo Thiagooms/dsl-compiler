@@ -3,25 +3,30 @@ package com.uepb.cli;
 import java.io.File;
 import java.util.concurrent.Callable;
 
+import com.uepb.exceptions.LexicalException;
 import com.uepb.exceptions.SemanticException;
 import com.uepb.interfaces.CompilerEngine;
+import com.uepb.lexer.LexicalAnalyzer;
 
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-@Command(name = "compilador-antlr", mixinStandardHelpOptions = true, version = "1.0",
-    description = "Compila arquivos da linguagem Expr usando ANTLR4"
+@Command(name = "robolang", mixinStandardHelpOptions = true, version = "1.0",
+    description = "Compiles RoboLang programs (.robo) using ANTLR4"
 )
 public class CompilerCLI implements Callable<Integer>{
 
-    @Option(names = {"-i", "--input"}, description = "O arquivo fonte para compilação")
+    @Option(names = {"-i", "--input"}, required = true, description = "Source file to compile (.robo)")
     private File input;
 
-    @Option(names = {"-o", "--output"}, description = "Arquivo de saída (default: out.pcode)")
+    @Option(names = {"-o", "--output"}, description = "Output file (default: out.pcode)")
     private File output = new File("out.pcode");
 
-    @Option(names = {"-v", "--verbose"}, description = "Mostra árvore sintática")
+    @Option(names = {"-v", "--verbose"}, description = "Shows the parse tree")
     private boolean verbose = false;
+
+    @Option(names = {"-t", "--tokens"}, description = "Prints the token list and stops after the lexical phase")
+    private boolean tokens = false;
 
     private final CompilerEngine engine;
 
@@ -32,9 +37,13 @@ public class CompilerCLI implements Callable<Integer>{
     @Override
     public Integer call() throws Exception {
         try {
+            if (tokens) {
+                System.out.print(LexicalAnalyzer.format(new LexicalAnalyzer().tokenize(input.toPath())));
+                return 0;
+            }
             engine.execute(input, output, verbose);
             return 0;
-        } catch (SemanticException | IllegalArgumentException | ArithmeticException error) {
+        } catch (LexicalException | SemanticException | IllegalArgumentException | ArithmeticException error) {
             System.err.println(error.getMessage());
             return 1;
         }
