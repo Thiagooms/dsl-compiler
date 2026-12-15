@@ -1,0 +1,13 @@
+// robot walks to the wall
+int steps = 3;
+float speed = 1.5;
+string name = "R2";
+
+repeat steps times {
+    move(1);
+}
+if (steps >= 3) {
+    turn(right);
+} else {
+    print("stopped");
+}
