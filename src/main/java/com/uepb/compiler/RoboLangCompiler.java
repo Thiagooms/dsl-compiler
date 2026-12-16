@@ -6,14 +6,16 @@ import java.io.IOException;
 import com.uepb.ast.Program;
 import com.uepb.gui.GuiVizualizerTask;
 import com.uepb.interfaces.CompilerEngine;
+import com.uepb.interpreter.Interpreter;
 import com.uepb.lexer.LexicalAnalyzer;
 import com.uepb.parser.AstBuilder;
 import com.uepb.parser.SyntaxAnalyzer;
 import com.uepb.semantic.SemanticAnalyzer;
 
 /**
- * RoboLang compiler pipeline: lexical analysis, syntax analysis, AST construction
- * and semantic analysis. The interpreter is added in the next phase.
+ * RoboLang compiler pipeline: lexical analysis, syntax analysis, AST construction,
+ * semantic analysis and execution by the AST interpreter. The -o output file is
+ * not used: P-code generation is an optional extra.
  */
 public class RoboLangCompiler implements CompilerEngine {
 
@@ -26,6 +28,7 @@ public class RoboLangCompiler implements CompilerEngine {
     public void execute(File input, File output, boolean verbose) throws IOException {
         Program program = buildAst(input, verbose);
         semanticAnalyzer.analyze(program);
+        new Interpreter(System.out).run(program);
     }
 
     /** Runs the front end and returns the AST. With verbose, also shows the parse tree window. */

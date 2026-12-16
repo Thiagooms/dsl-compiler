@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.concurrent.Callable;
 
 import com.uepb.exceptions.LexicalException;
+import com.uepb.exceptions.RoboLangRuntimeException;
 import com.uepb.ast.AstPrinter;
 import com.uepb.compiler.RoboLangCompiler;
 import com.uepb.exceptions.SemanticException;
@@ -53,7 +54,7 @@ public class CompilerCLI implements Callable<Integer>{
             }
             engine.execute(input, output, verbose);
             return 0;
-        } catch (LexicalException | SyntaxException | SemanticException | IllegalArgumentException | ArithmeticException error) {
+        } catch (LexicalException | SyntaxException | SemanticException | RoboLangRuntimeException | IllegalArgumentException | ArithmeticException error) {
             System.err.println(error.getMessage());
             return 1;
         }
