@@ -9,20 +9,23 @@ import com.uepb.interfaces.CompilerEngine;
 import com.uepb.lexer.LexicalAnalyzer;
 import com.uepb.parser.AstBuilder;
 import com.uepb.parser.SyntaxAnalyzer;
+import com.uepb.semantic.SemanticAnalyzer;
 
 /**
- * RoboLang compiler pipeline: lexical analysis, syntax analysis and AST construction.
- * Semantic analysis and the interpreter are added in the next phases.
+ * RoboLang compiler pipeline: lexical analysis, syntax analysis, AST construction
+ * and semantic analysis. The interpreter is added in the next phase.
  */
 public class RoboLangCompiler implements CompilerEngine {
 
     private final LexicalAnalyzer lexicalAnalyzer = new LexicalAnalyzer();
     private final SyntaxAnalyzer syntaxAnalyzer = new SyntaxAnalyzer();
     private final AstBuilder astBuilder = new AstBuilder();
+    private final SemanticAnalyzer semanticAnalyzer = new SemanticAnalyzer();
 
     @Override
     public void execute(File input, File output, boolean verbose) throws IOException {
-        buildAst(input, verbose);
+        Program program = buildAst(input, verbose);
+        semanticAnalyzer.analyze(program);
     }
 
     /** Runs the front end and returns the AST. With verbose, also shows the parse tree window. */
