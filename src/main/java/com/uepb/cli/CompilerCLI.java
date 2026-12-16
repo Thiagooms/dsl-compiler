@@ -35,6 +35,9 @@ public class CompilerCLI implements Callable<Integer>{
     @Option(names = {"-a", "--ast"}, description = "Prints the abstract syntax tree and stops after the syntax phase")
     private boolean ast = false;
 
+    @Option(names = {"-p", "--pcode"}, description = "Generates P-code into the output file instead of running the program")
+    private boolean pcode = false;
+
     private final CompilerEngine engine;
 
     public CompilerCLI(CompilerEngine engine){
@@ -50,6 +53,11 @@ public class CompilerCLI implements Callable<Integer>{
             }
             if (ast) {
                 System.out.print(AstPrinter.print(new RoboLangCompiler().buildAst(input, verbose)));
+                return 0;
+            }
+            if (pcode) {
+                new RoboLangCompiler().generatePCode(input, output, verbose);
+                System.out.println("P-code written to " + output.getPath());
                 return 0;
             }
             engine.execute(input, output, verbose);

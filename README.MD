@@ -21,6 +21,7 @@ src/main/java/com/uepb/
   ast/                        nós da AST
   semantic/                   SemanticAnalyzer e SymbolTable: escopos e tipos
   interpreter/                Interpreter, Environment e Robot: execução do programa
+  pcode/                      PCodeGenerator e AddressAllocator: geração de P-code
   exceptions/                 erros léxicos, sintáticos e semânticos
   gui/                        janela de visualização da parse tree
 src/test/java/com/uepb/       testes JUnit
@@ -68,6 +69,8 @@ java -jar target/compiler.jar -i examples/robot.robo  # compila um programa
 | `-t` | Mostra os tokens e para após a análise léxica |
 | `-a` | Mostra a AST e para após a análise sintática |
 | `-v` | Abre a janela com a parse tree |
+| `-p` | Gera P-code no arquivo do `-o` (padrão `out.pcode`) em vez de executar |
+| `-o <arquivo>` | Arquivo de saída do P-code |
 
 Sem `-t` ou `-a`, o programa passa pelas quatro fases e é executado:
 
@@ -80,6 +83,17 @@ $ java -jar target/compiler.jar -i examples/robot.robo
 [robot] final position (0, 3) facing east
 ```
 
+### P-code
+
+Com `-p`, o compilador gera código para a P-Code Machine da disciplina (`pcode.jar`), em vez de executar o programa:
+
+```bash
+java -jar target/compiler.jar -p -i examples/robot.robo   # gera out.pcode
+java -jar pcode.jar -i=out.pcode -d=false                 # executa na P-Code Machine
+```
+
+A saída é a mesma do interpretador. O estado do robô fica na memória da máquina (`$0` = x, `$1` = y, `$2` = direção), e as variáveis do programa ocupam os endereços seguintes. Há duas limitações, que vêm da própria máquina: ela não compara strings corretamente (por isso `==` e `!=` entre strings geram um erro no modo `-p`), e ela imprime floats em precisão simples.
+
 ---
 
 ## Fases do compilador
@@ -90,6 +104,7 @@ $ java -jar target/compiler.jar -i examples/robot.robo
 | 2. Sintática | `SyntaxAnalyzer` + `AstBuilder` | Confere a ordem dos tokens pela gramática e monta a AST |
 | 3. Semântica | `SemanticAnalyzer` + `SymbolTable` | Confere declarações, escopos e tipos |
 | 4. Execução | `Interpreter` + `Robot` | Executa a AST e simula o robô na grade |
+| 4. P-code (`-p`) | `PCodeGenerator` | Traduz a AST para instruções da P-Code Machine |
 
 A compilação para no primeiro erro, e o compilador termina com código de saída 1:
 
@@ -119,7 +134,7 @@ A compilação para no primeiro erro, e o compilador termina com código de saí
 
 ## Testes
 
-`./mvnw test` roda 91 testes JUnit 5, com casos válidos e inválidos para cada fase:
+`./mvnw test` roda 118 testes JUnit 5, com casos válidos e inválidos para cada fase:
 
 | Fase | Arquivo | Válidos | Inválidos |
 |------|---------|---------|-----------|
@@ -127,6 +142,7 @@ A compilação para no primeiro erro, e o compilador termina com código de saí
 | Sintática | `SyntaxAnalyzerTest` | 12 | 11 |
 | Semântica | `SemanticAnalyzerTest` | 10 | 19 |
 | Execução | `InterpreterTest` | 13 | 7 |
+| P-code | `PCodeGeneratorTest` | 20 | 7 |
 
 ---
 
@@ -171,7 +187,6 @@ Literais: `INT_LITERAL : [0-9]+`, `FLOAT_LITERAL : [0-9]+ '.' [0-9]+`, `STRING_L
 ## Trabalho futuro
 
 - Controlar um robô físico (Arduino com chassi 2WD) pela porta serial, enviando os comandos `move` e `turn` do interpretador.
-- Gerar P-code (`out.pcode`) para rodar no `pcode.jar` da disciplina.
 
 ---
 
