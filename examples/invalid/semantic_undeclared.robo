@@ -1,0 +1,2 @@
+// semantic error: y was never declared
+move(y);

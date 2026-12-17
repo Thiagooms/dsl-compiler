@@ -1,0 +1,6 @@
+// syntax error: the while condition has no closing ')'
+int steps = 0;
+while (steps < 3 {
+    move(1);
+    steps = steps + 1;
+}

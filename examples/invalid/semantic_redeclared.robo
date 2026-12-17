@@ -1,0 +1,3 @@
+// semantic error: x is declared twice in the same scope
+int x = 1;
+int x = 2;

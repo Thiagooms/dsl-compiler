@@ -1,0 +1,13 @@
+// robot climbs until steps reaches 3, then turns right
+int steps = 0;
+
+while (steps < 3) {
+    move(1);
+    steps = steps + 1;
+}
+
+if (steps >= 3) {
+    turn(right);
+} else {
+    print("stopped");
+}

@@ -1,0 +1,2 @@
+// lexical error: '@' is not part of the language
+int x = 3 @ 2;

@@ -1,0 +1,18 @@
+// robot patrols a square and reports each lap
+int side = 3;
+int laps = 2;
+int lap = 0;
+
+while (lap < laps) {
+    lap = lap + 1;
+    repeat 4 times {
+        move(side);
+        turn(right);
+    }
+    print("lap " + "done");
+}
+
+if (lap == laps and side > 0) {
+    string status = "patrol complete";
+    print(status);
+}

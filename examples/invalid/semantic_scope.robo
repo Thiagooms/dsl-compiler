@@ -1,0 +1,6 @@
+// semantic error: b only exists inside the block
+int a = 1;
+{
+    int b = 5;
+}
+print(b);

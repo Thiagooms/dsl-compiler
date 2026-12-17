@@ -1,0 +1,2 @@
+// runtime error: the grid ends at row 9
+move(12);

@@ -1,0 +1,3 @@
+// syntax error: move(1) has no ';'
+move(1)
+turn(left);

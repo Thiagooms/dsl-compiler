@@ -1,0 +1,3 @@
+// semantic error: '+' cannot join an int and a string
+int steps = 3;
+print(steps + "m");
